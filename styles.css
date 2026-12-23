@@ -217,18 +217,15 @@ a{color:inherit}
 
 .flip{
   position:relative;height:100%;width:100%;cursor:pointer;
-  transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.75,.25,1);
+  transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.75,.25,1);will-change:transform;
 }
 .flip.flipped{transform:rotateY(180deg)}
 .flip:focus-visible{outline:none}
 .flip:focus-visible .face{outline:3px solid var(--fill);outline-offset:2px}
 .face{position:absolute;inset:0;container-type:size;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .back{transform:rotateY(180deg)}
-/* Safari shows blurred (backdrop-filter) layers through a turned-away face, mirrored.
-   Hide whichever face is turned away once the flip passes halfway (the flip takes .65s). */
-.front,.back{transition:visibility 0s linear .3s}
-.flip.flipped .front{visibility:hidden}
-.flip:not(.flipped) .back{visibility:hidden}
+/* No backdrop-filter (blur) anywhere on the cards: blurred layers stutter during the 3D flip
+   and Safari draws them through the turned-away face, mirrored. Solid backgrounds instead. */
 .face .stock{padding:12px;display:flex;flex-direction:column;gap:2.2cqh}
 .front .stock{justify-content:space-between}
 .face .stock > :not(.sheen){position:relative;z-index:2}
@@ -265,10 +262,10 @@ a{color:inherit}
 /* front with a photo: the photo fills the whole card, text sits on a dark panel at the bottom */
 .front.photo .stock{justify-content:flex-start;gap:1.4cqh}
 .front.photo .f-media{position:absolute;inset:0;z-index:0!important;border-radius:0;aspect-ratio:auto}
-.front.photo .f-set{padding:5px 8px;border-radius:6px;background:rgb(16 18 24 / 0.72);color:var(--card-ink);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.front.photo .f-set{padding:5px 8px;border-radius:6px;background:rgb(16 18 24 / 0.86);color:var(--card-ink)}
 .f-spacer{flex:1}
-.f-photo-btn{align-self:flex-end;background:rgb(16 18 24 / 0.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.f-panel{display:flex;flex-direction:column;gap:1.6cqh;padding:12px;border-radius:6px;background:rgb(16 18 24 / 0.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.f-photo-btn{align-self:flex-end;background:rgb(16 18 24 / 0.88)}
+.f-panel{display:flex;flex-direction:column;gap:1.6cqh;padding:12px;border-radius:6px;background:rgb(16 18 24 / 0.94)}
 .f-panel .f-stats{background:rgb(255 255 255 / 0.07);padding:1.2cqh 4px}
 
 /* back */
