@@ -1,0 +1,14 @@
+{
+  // Cloudflare settings for this site. The name must match the Worker in your Cloudflare dashboard.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cassiusgarciasite",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": ".",
+    // Show 404.html (the "Air ball" page) for any address that doesn't exist.
+    "not_found_handling": "404-page",
+    // Serve about.html at /about, basketball.html at /basketball, and so on.
+    "html_handling": "auto-trailing-slash"
+  },
+  "observability": { "enabled": true }
+}
