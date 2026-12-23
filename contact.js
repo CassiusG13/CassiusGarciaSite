@@ -20,7 +20,7 @@
       const msg = checks[el.name](el.value);
       const out = form.querySelector('#' + el.getAttribute('aria-describedby'));
       out.textContent = msg;
-      el.toggleAttribute('aria-invalid', !!msg);
+      if (msg) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
       el.closest('.field').classList.toggle('bad', !!msg);
       return !msg;
     };
