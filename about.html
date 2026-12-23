@@ -21,10 +21,6 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<!-- Cloudflare Web Analytics (cookie-free). After launch, paste your token from
-     Cloudflare → Analytics & Logs → Web Analytics, then remove the two comment lines around the script.
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "PASTE-YOUR-TOKEN-HERE"}'></script>
--->
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -54,8 +50,12 @@
           <svg viewBox="0 0 64 64"><circle cx="32" cy="22" r="12" fill="currentColor"/><path d="M8 62c2-14 12-22 24-22s22 8 24 22z" fill="currentColor"/></svg>
           <span>Photo</span>
         </div>
-        <!-- Move the photo: object-position "X% Y%". Zoom: scale(1) = normal. -->
-        <img style="object-position: 36% 62%; transform: scale(1); transform-origin: 36% 62%" src="images/about-waterfall.jpg" alt="Cassius standing in front of a tall waterfall with a stone footbridge" onerror="this.remove()">
+        <!-- Computers show the waterfall photo; phones (900px wide or less) show the graduation photo as a banner.
+             Move the computer photo: object-position "X% Y%". The phone banner crop is in styles.css (.about-photo img). -->
+        <picture>
+          <source media="(max-width: 860px)" srcset="images/about-grad.jpg" width="1200" height="800">
+          <img style="object-position: 36% 62%; transform: scale(1); transform-origin: 36% 62%" src="images/about-waterfall.jpg" alt="Photo of Cassius Garcia" onerror="this.remove()">
+        </picture>
       </figure>
     </div>
 

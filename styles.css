@@ -224,6 +224,11 @@ a{color:inherit}
 .flip:focus-visible .face{outline:3px solid var(--fill);outline-offset:2px}
 .face{position:absolute;inset:0;container-type:size;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .back{transform:rotateY(180deg)}
+/* Safari shows blurred (backdrop-filter) layers through a turned-away face, mirrored.
+   Hide whichever face is turned away once the flip passes halfway (the flip takes .65s). */
+.front,.back{transition:visibility 0s linear .3s}
+.flip.flipped .front{visibility:hidden}
+.flip:not(.flipped) .back{visibility:hidden}
 .face .stock{padding:12px;display:flex;flex-direction:column;gap:2.2cqh}
 .front .stock{justify-content:space-between}
 .face .stock > :not(.sheen){position:relative;z-index:2}
@@ -357,19 +362,21 @@ a{color:inherit}
 .about-bio p{margin:0 0 .85em;font-size:clamp(16px,1.25vw,19px);line-height:1.55;max-width:60ch}
 .about-bio a{font-weight:600;text-underline-offset:3px}
 
-/* phones: small portrait beside the heading */
+/* phones: graduation photo as a banner with "About" over it */
 @media (max-width:860px){
   .about{padding:14px var(--gut) 12px}
   .about-text{display:flex;flex-direction:column;gap:10px}
-  .about-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
-  .about .display{font-size:clamp(46px,14vw,72px);margin:0}
-  .about-photo{width:clamp(78px,24vw,120px);flex:none;align-self:auto;border-radius:12px}
-  .about-bio p{font-size:15.5px;line-height:1.5;margin-bottom:.6em}
+  .about-top{display:block;position:relative;height:clamp(130px,22dvh,190px);border-radius:16px;overflow:hidden;flex:none}
+  .about-photo{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0;border:0}
+  .about-photo img{object-position:50% 34%!important;transform:none!important}
+  .about-top::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgb(0 0 0 / 0.62),transparent 58%)}
+  .about .display{position:absolute;left:16px;bottom:8px;z-index:2;margin:0;color:#fff;font-size:clamp(44px,13vw,60px)}
+  .about-bio p{font-size:15px;line-height:1.48;margin-bottom:.6em}
 }
-@media (max-width:860px) and (max-height:680px){
-  .about-bio p{font-size:14.5px;line-height:1.45}
-  .about .display{font-size:46px}
-  .about-photo{width:72px}
+@media (max-width:860px) and (max-height:700px){
+  .about-top{height:118px}
+  .about .display{font-size:44px}
+  .about-bio p{font-size:14px;line-height:1.42}
 }
 
 /* =========================================================
