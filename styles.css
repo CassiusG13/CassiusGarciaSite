@@ -81,7 +81,7 @@ a{color:inherit}
   }
   .menu-btn span{display:block;width:16px;height:1.5px;background:currentColor;box-shadow:0 5px 0 currentColor,0 -5px 0 currentColor;transition:filter .2s ease,opacity .2s ease}
   .menu-btn.swap span{filter:blur(4px);opacity:0}
-  .nav{position:fixed;inset:0;z-index:16;display:none;background:var(--bg);padding:88px var(--gut) 32px}
+  .nav{position:fixed;inset:0;z-index:16;display:none;overflow-y:auto;background:var(--bg);padding:88px var(--gut) 32px}
   .nav.open{display:block}
   .nav ul{flex-direction:column;gap:2px}
   .nav a{padding:4px 0;font-size:clamp(38px,11vw,56px);font-weight:500;letter-spacing:-.03em;line-height:1.15;color:var(--ink)}
@@ -126,7 +126,7 @@ a{color:inherit}
 
 /* ---------- Home ---------- */
 .home{
-  height:100%;overflow:hidden;position:relative;
+  height:100%;position:relative;
   display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
   align-items:center;column-gap:clamp(24px,5vw,72px);
   padding:clamp(16px,3vh,40px) var(--gut);
@@ -155,7 +155,7 @@ a{color:inherit}
 .path:focus-visible{outline-color:var(--ink)}
 
 @media (max-width:900px){
-  .home{grid-template-columns:minmax(0,1fr);align-content:center;row-gap:20px}
+  .home{grid-template-columns:minmax(0,1fr);align-content:safe center;row-gap:20px}
   .home .pcard{grid-column:1;grid-row:1;width:min(84vw,360px)}
   .home .intro{grid-column:1;grid-row:2;text-align:center}
   .home .display{font-size:min(8.4vw,40px);margin-bottom:16px}
@@ -196,14 +196,16 @@ a{color:inherit}
 .stage{container-type:inline-size;display:grid;grid-template-rows:auto auto auto;align-content:center;justify-items:center;align-self:stretch;min-height:0}
 .track{
   --w:min(40cqw,calc((100dvh - 232px) / 1.4),540px);
-  position:relative;width:100%;height:calc(var(--w) * 1.4);margin:6px 0;
+  /* --pad: spare room above and below, so the mask doesn't trim the card's corners as it turns toward you */
+  --pad:calc(var(--w) * .13);
+  position:relative;width:100%;height:calc(var(--w) * 1.4 + var(--pad) * 2);margin:calc(6px - var(--pad)) 0;pointer-events:none;
   perspective:1400px;touch-action:pan-y;user-select:none;-webkit-user-select:none;
   /* the back cards fade softly into the edges */
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 15% 85%,transparent);
   mask-image:linear-gradient(90deg,transparent,#000 15% 85%,transparent);
 }
 .slide{
-  position:absolute;top:0;left:50%;width:var(--w);height:100%;margin-left:calc(var(--w) / -2);
+  position:absolute;top:var(--pad);left:50%;width:var(--w);height:calc(100% - var(--pad) * 2);pointer-events:auto;margin-left:calc(var(--w) / -2);
   perspective:1800px;
   transition:transform .55s cubic-bezier(.2,.75,.25,1),opacity .55s ease;
 }
@@ -226,8 +228,9 @@ a{color:inherit}
 .back{transform:rotateY(180deg)}
 /* No backdrop-filter (blur) on the cards: blurred layers stutter during the 3D flip. Solid backgrounds instead.
    iPhone Safari still draws parts of a turned-away face through the other side, mirrored,
-   so hide whichever face is turned away once the flip passes halfway (the flip takes .65s). */
-.front,.back{transition:visibility 0s linear .3s}
+   so swap which face is visible at the moment the card is edge-on. With the .65s flip and its fast-start curve
+   that is .094s, not half of .65s. If you change the .flip duration or curve, this number must change too. */
+.front,.back{transition:visibility 0s linear .094s}
 .flip.flipped .front{visibility:hidden}
 .flip:not(.flipped) .back{visibility:hidden}
 .face .stock{padding:12px;display:flex;flex-direction:column;gap:2.2cqh}
@@ -329,9 +332,15 @@ a{color:inherit}
   .deckpage{row-gap:8px;padding-top:12px;padding-bottom:10px}
   .deck-side .display{font-size:clamp(34px,9vw,52px)}
   .view-toggle{padding:0 12px;font-size:14px}
-  .track{--w:min(82cqw,calc((100dvh - 232px) / 1.45),390px);height:calc(var(--w) * 1.45);-webkit-mask-image:linear-gradient(90deg,transparent,#000 7% 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7% 93%,transparent)}
+  .track{--w:min(82cqw,calc((100dvh - 232px) / 1.45),390px);height:calc(var(--w) * 1.45 + var(--pad) * 2);-webkit-mask-image:linear-gradient(90deg,transparent,#000 7% 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7% 93%,transparent)}
   .slide[data-pos="left"]{transform:translateX(-48%) scale(.84) rotateY(12deg)}
   .slide[data-pos="right"]{transform:translateX(48%) scale(.84) rotateY(-12deg)}
+}
+
+/* sideways phones only: the card would shrink until unreadable, so keep it 270px wide and let the page scroll */
+@media (max-height:480px){
+  .stage{align-content:start}
+  .track{--w:270px}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -415,6 +424,7 @@ a{color:inherit}
   .resume-head .lede{display:none}
   .contact-side .lede{display:none}
   .contact .display{font-size:40px}
+  .contact .contact-list li{padding:3px 0}
 }
 
 /* =========================================================
@@ -454,8 +464,8 @@ a{color:inherit}
   .contact{grid-template-columns:minmax(0,1fr);align-items:start;align-content:start;gap:14px;padding-top:14px}
   .contact .display{font-size:clamp(40px,11vw,56px)}
   .contact-side .lede{margin:6px 0 10px;font-size:15px}
-  .contact-list li{padding:7px 0;font-size:14px}
-  .contact-list li:nth-child(n+4){display:none}
+  .contact-list li{padding:6px 0;font-size:14px}
+  .contact-list li:nth-child(n+5){display:none}
   .contact-form{padding:16px;gap:10px}
   .contact-form textarea{height:84px;min-height:84px}
   .contact-form:has(.field.bad) textarea{height:56px;min-height:56px}
