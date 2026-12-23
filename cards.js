@@ -68,7 +68,7 @@
     track.innerHTML = items.map((c, i) => `
       <div class="slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}: ${esc(c.title)}">
         <button type="button" class="peek" data-go="${i}" tabindex="-1" aria-hidden="true"></button>
-        <div class="flip" tabindex="0" data-i="${i}" aria-label="${esc(c.title)}, ${esc(c.org)}. Press Enter to flip.">
+        <div class="flip" role="group" tabindex="0" data-i="${i}" aria-label="${esc(c.title)}, ${esc(c.org)}. Press Enter or Space to flip.">
           <div class="face front${c.image ? ' photo' : ''}"><div class="foil" style="height:100%"><div class="stock">
             <div class="sheen" aria-hidden="true"></div>
             ${c.image ? frontPhoto(c, i) : frontPlain(c, i)}
@@ -123,6 +123,14 @@
       if (moveFocus) (on ? back : front).querySelector('[data-flip]').focus();
       if (on) fade(back.querySelector('.b-body'));
     }
+    // turn the current card over; a second tap in the first quarter second is ignored so the turn never blinks
+    let flippedAt = -1000;
+    function turn() {
+      const now = performance.now();
+      if (now - flippedAt < 250) return;
+      flippedAt = now;
+      setFlip(cur, !isFlipped(cur));
+    }
     // fades the bottom of a card's back while there's more to scroll
     function fade(el) { el.classList.toggle('more', el.scrollHeight - el.clientHeight - el.scrollTop > 4); }
     root.addEventListener('scroll', e => { if (e.target.classList?.contains('b-body')) fade(e.target); }, true);
@@ -161,21 +169,23 @@
     prev.addEventListener('click', () => go(cur - 1));
     next.addEventListener('click', () => go(cur + 1));
     root.addEventListener('click', e => {
-      if (swiped) { swiped = false; return; }
+      // ignore the click that ends a swipe on the cards, but never a tap on the dots or buttons
+      if (swiped) { swiped = false; if (e.target.closest('.track')) return; }
       const g = e.target.closest('[data-go]');
       if (g) { go(+g.dataset.go); return; }
       if (e.target.closest('a')) return;
       const f = e.target.closest('.flip');
-      if (f && +f.dataset.i === cur) setFlip(cur, !isFlipped(cur));
+      if (f && +f.dataset.i === cur) turn();
     });
 
     document.addEventListener('keydown', e => {
       if (root.classList.contains('is-list') || document.querySelector('.nav.open')) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;   // leave browser shortcuts (Alt+Left = back) alone
       if (e.target.closest('input, textarea, select')) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
-      else if (e.key === 'Enter' && (e.target === document.body || e.target.classList.contains('flip'))) {
-        e.preventDefault(); setFlip(cur, !isFlipped(cur));
+      else if ((e.key === 'Enter' && e.target === document.body) || ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('flip'))) {
+        e.preventDefault(); if (!e.repeat) turn();
       }
     });
 
