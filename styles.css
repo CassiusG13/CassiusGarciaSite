@@ -224,8 +224,12 @@ a{color:inherit}
 .flip:focus-visible .face{outline:3px solid var(--fill);outline-offset:2px}
 .face{position:absolute;inset:0;container-type:size;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .back{transform:rotateY(180deg)}
-/* No backdrop-filter (blur) anywhere on the cards: blurred layers stutter during the 3D flip
-   and Safari draws them through the turned-away face, mirrored. Solid backgrounds instead. */
+/* No backdrop-filter (blur) on the cards: blurred layers stutter during the 3D flip. Solid backgrounds instead.
+   iPhone Safari still draws parts of a turned-away face through the other side, mirrored,
+   so hide whichever face is turned away once the flip passes halfway (the flip takes .65s). */
+.front,.back{transition:visibility 0s linear .3s}
+.flip.flipped .front{visibility:hidden}
+.flip:not(.flipped) .back{visibility:hidden}
 .face .stock{padding:12px;display:flex;flex-direction:column;gap:2.2cqh}
 .front .stock{justify-content:space-between}
 .face .stock > :not(.sheen){position:relative;z-index:2}
