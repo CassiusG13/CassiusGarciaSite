@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo tuner | Cassius Garcia</title>
+<meta name="claude:search" content="A private photo cropping tool for a trading-card style portfolio site. Pick a card, drag or use sliders to move and zoom its photo, see the card at desktop and phone sizes, and copy the settings to paste into the site's data file.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="styles.css">
+<style>
+body{display:block;height:auto;overflow:auto}
+.tuner{max-width:1240px;margin:0 auto;padding:28px var(--gut) 60px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:40px;align-items:start}
+.tuner h1{font-size:40px;font-weight:500;letter-spacing:-.03em;margin:0 0 6px}
+.tuner .note{margin:0 0 22px;color:var(--mute);font-size:15px}
+.ctl{display:flex;flex-direction:column;gap:6px;margin-bottom:18px;font-size:14px;font-weight:500}
+.ctl select,.ctl input[type=file]{font:400 16px var(--font);padding:10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink)}
+.ctl input[type=range]{width:100%;accent-color:var(--ink);height:28px}
+.ctl .row{display:flex;justify-content:space-between;color:var(--mute);font-weight:400}
+.ctl .row b{color:var(--ink);font-family:var(--mono);font-weight:500}
+.out{font:400 14px/1.5 var(--mono);width:100%;min-height:72px;padding:12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);resize:vertical}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btns button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);font:500 15px var(--font);cursor:pointer;color:var(--ink)}
+.btns button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{font-size:13px;color:var(--mute);margin:8px 0 0;min-height:1.2em}
+.steps{margin:22px 0 0;padding:16px 16px 16px 34px;border-radius:12px;background:var(--panel);font-size:14px;line-height:1.5;color:var(--mute)}
+.steps b{color:var(--ink)}
+.previews{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end}
+.previews figure{margin:0;display:flex;flex-direction:column;gap:8px;align-items:center}
+.previews figcaption{font-size:13px;color:var(--mute)}
+.tcard{position:relative;touch-action:none;cursor:grab}
+.tcard:active{cursor:grabbing}
+.tcard .face{position:absolute;inset:0}
+.thome{touch-action:none;cursor:grab}
+@media (max-width:820px){.tuner{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body data-world="bb">
+<main class="tuner">
+  <section>
+    <h1>Photo tuner</h1>
+    <p class="note">Drag the photo or use the sliders. Nothing here changes your site until you paste the result into your files.</p>
+
+    <label class="ctl">Card
+      <select id="pick"></select>
+    </label>
+    <label class="ctl">Try a different photo from your computer (optional)
+      <input type="file" id="file" accept="image/*">
+    </label>
+    <label class="ctl"><span class="row">Left ↔ right <b id="xv"></b></span>
+      <input type="range" id="x" min="0" max="100" step="1">
+    </label>
+    <label class="ctl"><span class="row">Up ↕ down <b id="yv"></b></span>
+      <input type="range" id="y" min="0" max="100" step="1">
+    </label>
+    <label class="ctl"><span class="row">Lift (raise above the text panel) <b id="lv"></b></span>
+      <input type="range" id="l" min="0" max="40" step="1">
+    </label>
+    <label class="ctl"><span class="row">Zoom <b id="zv"></b></span>
+      <input type="range" id="z" min="0.8" max="2.5" step="0.05">
+    </label>
+
+    <label class="ctl" for="out">Paste this into <span id="where"></span></label>
+    <textarea class="out" id="out" readonly></textarea>
+    <div class="btns">
+      <button type="button" class="primary" id="copy">Copy</button>
+      <button type="button" id="reset">Reset to saved</button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+
+    <ol class="steps">
+      <li>Pick the card. A new photo goes in the <b>images</b> folder first.</li>
+      <li>Drag or slide until it looks right at both sizes.</li>
+      <li>Copy and paste the lines over the card's old <b>imagePos</b> and <b>imageZoom</b> lines (for Home: over the <b>style="…"</b> on the photo in index.html).</li>
+    </ol>
+  </section>
+
+  <section class="previews" id="previews" aria-label="Previews"></section>
+</main>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const load = src => new Promise((ok, bad) => { window.CARDS = undefined; const s = document.createElement('script'); s.src = src; s.onload = () => ok(window.CARDS || []); s.onerror = bad; document.body.appendChild(s); });
+
+  const items = [];      // {label, world, kind:'card'|'home', card?, file, image}
+  let cur = null, x = 50, y = 20, z = 1, l = 0, override = null;
+
+  const parsePos = p => { const m = /^(\d{1,3})% (\d{1,3})%$/.exec(p || ''); return m ? [+m[1], +m[2]] : null; };
+
+  function render() {
+    const it = items[+$('pick').value];
+    document.body.dataset.world = it.world;
+    const img = override || it.image;
+    const st = `object-position:${x}% ${y}%;transform:translateY(-${it.kind === 'home' ? 0 : l}%) scale(${z});transform-origin:${x}% ${y}%`;
+    $('xv').textContent = x + '%'; $('yv').textContent = y + '%'; $('zv').textContent = z.toFixed(2); $('lv').textContent = l + '%';
+    if (it.kind === 'home') {
+      const card = w => `<figure><div class="pcard foil thome" style="width:${w}px"><article class="stock pc-in"><div class="pc-top"><span class="pc-ed mono">2026 Edition</span></div><div class="pc-photo">${img ? `<img src="${esc(img)}" alt="" style="${st}">` : ''}</div><div class="pc-name"><b>Cassius Garcia</b><span>Coach &amp; Developer</span></div></article></div><figcaption>${w === 540 ? 'Desktop' : 'Phone'} (${w}px wide)</figcaption></figure>`;
+      $('previews').innerHTML = card(540) + card(320);
+      $('out').value = `style="object-position: ${x}% ${y}%; transform: scale(${z}); transform-origin: ${x}% ${y}%"`;
+      $('where').textContent = 'index.html, over the photo\'s style="…"';
+    } else {
+      const c = it.card;
+      const stats = `<dl class="f-stats">${c.stats.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+      const card = (w, h, label) => `<figure><div class="tcard" style="width:${w}px;height:${h}px"><div class="face front photo"><div class="foil" style="height:100%"><div class="stock">
+        <div class="f-media">${img ? `${z < 1 || l > 0 ? `<img class="fill" src="${esc(img)}" alt="">` : ''}<img src="${esc(img)}" alt="" style="${st}">` : '<span class="ph">Add a photo</span>'}</div>
+        <div class="f-top"><span class="f-chip" aria-hidden="true"></span><span class="f-set">01 / 05<br>${esc(c.dates)}</span></div>
+        <div class="f-spacer"></div>
+        <span class="flip-btn f-photo-btn" style="display:inline-flex;align-items:center">Details ↻</span>
+        <div class="f-panel"><div><p class="f-type">${esc(c.type)}</p><h2 class="f-title">${esc(c.title)}</h2><p class="f-org">${esc(c.org)}</p></div>${stats}</div>
+      </div></div></div></div><figcaption>${label}</figcaption></figure>`;
+      $('previews').innerHTML = card(477, 668, 'Desktop (477px wide)') + card(294, 426, 'Phone (294px wide)');
+      $('out').value = `imagePos: "${x}% ${y}%",\nimageZoom: ${z},${l ? `\nimageLift: "${l}%",` : ''}`;
+      $('where').textContent = `${it.file}, on the "${c.title}" card`;
+    }
+    if (!img) $('status').textContent = 'This card has no photo yet. Pick one from your computer to try it.';
+  }
+
+  function choose() {
+    const it = items[+$('pick').value];
+    override = null; $('file').value = ''; $('status').textContent = '';
+    const p = it.kind === 'home' ? [50, 40] : (parsePos(it.card.imagePos) || [50, 20]);
+    [x, y] = p; z = it.kind === 'home' ? 1 : (+it.card.imageZoom >= 0.5 ? +it.card.imageZoom : 1);
+    l = it.kind === 'home' ? 0 : (parseFloat(it.card.imageLift) || 0);
+    $('x').value = x; $('y').value = y; $('z').value = z; $('l').value = l; $('l').disabled = it.kind === 'home';
+    render();
+  }
+
+  // drag the photo: moving it right shows more of its left side
+  let drag = null;
+  $('previews').addEventListener('pointerdown', e => {
+    const box = e.target.closest('.tcard, .thome'); if (!box) return;
+    const frame = box.querySelector('.f-media, .pc-photo').getBoundingClientRect();
+    drag = { sx: e.clientX, sy: e.clientY, x, y, w: frame.width, h: frame.height };
+    box.setPointerCapture(e.pointerId);
+  });
+  $('previews').addEventListener('pointermove', e => {
+    if (!drag) return;
+    x = Math.round(Math.min(100, Math.max(0, drag.x - (e.clientX - drag.sx) / drag.w * 100)));
+    y = Math.round(Math.min(100, Math.max(0, drag.y - (e.clientY - drag.sy) / drag.h * 100)));
+    $('x').value = x; $('y').value = y; render();
+  });
+  addEventListener('pointerup', () => { drag = null; });
+
+  $('x').addEventListener('input', e => { x = +e.target.value; render(); });
+  $('y').addEventListener('input', e => { y = +e.target.value; render(); });
+  $('z').addEventListener('input', e => { z = +e.target.value; render(); });
+  $('l').addEventListener('input', e => { l = +e.target.value; render(); });
+  $('pick').addEventListener('change', choose);
+  $('reset').addEventListener('click', choose);
+  $('file').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (override) URL.revokeObjectURL(override);
+    override = URL.createObjectURL(f);
+    $('status').textContent = `Previewing ${f.name}. Save it in the images folder and set the card's image line to "images/${f.name}".`;
+    render();
+  });
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('out').value); $('status').textContent = 'Copied.'; }
+    catch (_) { $('out').select(); $('status').textContent = 'Selected. Press Ctrl+C (or Cmd+C) to copy.'; }
+  });
+
+  (async () => {
+    items.push({ label: 'Home card (graduation photo)', world: 'bb', kind: 'home', image: 'images/home.jpg' });
+    try {
+      for (const [file, world, name] of [['data/basketball.js', 'bb', 'Basketball'], ['data/tech.js', 'tech', 'Tech']]) {
+        (await load(file)).forEach(c => items.push({ label: `${name}: ${c.title}`, world, kind: 'card', card: c, file, image: c.image || '' }));
+      }
+    } catch (_) { $('status').textContent = 'Could not load the card data files.'; }
+    $('pick').innerHTML = items.map((it, i) => `<option value="${i}">${esc(it.label)}${it.image ? '' : ' (no photo yet)'}</option>`).join('');
+    $('pick').value = items.length > 1 ? 1 : 0;
+    choose();
+  })();
+}
+</script>
+</body>
+</html>

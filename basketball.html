@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basketball | Cassius Garcia</title>
+<meta name="claude:search" content="The basketball page of a coach and developer portfolio. Original trading-card style experience cards in gold that flip in 3D to show details, with arrows, dots, swipe and a view-all-as-list mode. Clean off-white page with a big heading.">
+<meta name="description" content="Coaching, film and team operations: Denver Nuggets youth coach and CSU Women's Basketball team manager.">
+<link rel="canonical" href="https://cassiusgarcia.net/basketball">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cassius Garcia">
+<meta property="og:title" content="Basketball | Cassius Garcia">
+<meta property="og:description" content="Coaching, film and team operations: Denver Nuggets youth coach and CSU Women's Basketball team manager.">
+<meta property="og:url" content="https://cassiusgarcia.net/basketball">
+<meta property="og:image" content="https://cassiusgarcia.net/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f6f2">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<!-- Cloudflare Web Analytics (cookie-free). After launch, paste your token from
+     Cloudflare → Analytics & Logs → Web Analytics, then remove the two comment lines around the script.
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "PASTE-YOUR-TOKEN-HERE"}'></script>
+-->
+</head>
+<body data-world="bb">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="mark" href="index.html">Cassius Garcia</a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="site-nav"><span aria-hidden="true"></span>Menu</button>
+  <nav class="nav" id="site-nav" aria-label="Main">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="basketball.html" aria-current="page">Basketball</a></li>
+      <li><a href="tech.html">Tech</a></li>
+      <li><a href="resume.html">Resume</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main" class="deckpage" data-deck>
+  <div class="deck-side">
+    <div class="deck-head">
+      <h1 class="display">Basketball</h1>
+      <button type="button" class="view-toggle" aria-pressed="false">View all as list</button>
+    </div>
+    <p class="lede">Five seasons coaching with the Denver Nuggets youth program, a year running operations for CSU Women's Basketball and the analytics projects I build around the game.</p>
+  </div>
+
+  <section class="stage" aria-label="Basketball experience cards" aria-roledescription="carousel">
+    <div class="track"></div>
+    <div class="controls">
+      <button type="button" class="arrow prev" aria-label="Previous card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="dots" role="group" aria-label="Choose a card"></div>
+      <span class="count" aria-hidden="true"></span>
+      <button type="button" class="arrow next" aria-label="Next card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <p class="hint"><span class="hint-key">Use ← → to browse, Enter to flip</span><span class="hint-touch">Swipe to browse, tap to flip</span></p>
+  </section>
+
+  <div class="listview"></div>
+  <p class="deck-status sr-only" aria-live="polite"></p>
+</main>
+
+<script src="nav.js"></script>
+<script src="data/basketball.js"></script>
+<script src="cards.js"></script>
+</body>
+</html>

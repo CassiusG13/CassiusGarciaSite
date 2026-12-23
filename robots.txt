@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /tuner.html
+Disallow: /tuner
+
+Sitemap: https://cassiusgarcia.net/sitemap.xml

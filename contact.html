@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | Cassius Garcia</title>
+<meta name="claude:search" content="The contact page of a coach and developer portfolio. A short intro with email, LinkedIn and GitHub beside a simple form with name, email, a topic menu and a message box.">
+<meta name="description" content="Contact Cassius Garcia about basketball coaching and operations roles or software, data and AI roles. Based in Denver, CO.">
+<link rel="canonical" href="https://cassiusgarcia.net/contact">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cassius Garcia">
+<meta property="og:title" content="Contact | Cassius Garcia">
+<meta property="og:description" content="Contact Cassius Garcia about basketball coaching and operations roles or software, data and AI roles. Based in Denver, CO.">
+<meta property="og:url" content="https://cassiusgarcia.net/contact">
+<meta property="og:image" content="https://cassiusgarcia.net/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7f6f2">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<!-- Cloudflare Web Analytics (cookie-free). After launch, paste your token from
+     Cloudflare → Analytics & Logs → Web Analytics, then remove the two comment lines around the script.
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "PASTE-YOUR-TOKEN-HERE"}'></script>
+-->
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="mark" href="index.html">Cassius Garcia</a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="site-nav"><span aria-hidden="true"></span>Menu</button>
+  <nav class="nav" id="site-nav" aria-label="Main">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="basketball.html">Basketball</a></li>
+      <li><a href="tech.html">Tech</a></li>
+      <li><a href="resume.html">Resume</a></li>
+      <li><a href="contact.html" aria-current="page">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main" class="contact">
+  <div class="contact-side">
+    <h1 class="display">Contact</h1>
+    <p class="lede">Coach, recruiter or hiring manager? Send me a note and I'll get back to you.</p>
+    <ul class="contact-list">
+      <li><span>Email</span><a href="mailto:CassiusMGarcia@gmail.com">CassiusMGarcia@gmail.com</a></li>
+      <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/cassiusgarcia" target="_blank" rel="noopener">linkedin.com/in/cassiusgarcia</a></li>
+      <li><span>Phone</span><a href="tel:+17208091663">(720) 809-1663</a></li>
+      <li><span>GitHub</span><a href="https://github.com/CassiusG13" target="_blank" rel="noopener">github.com/CassiusG13</a></li>
+      <li><span>Based in</span>Denver, CO</li>
+    </ul>
+  </div>
+
+  <!-- Netlify Forms: works automatically once the site is deployed on Netlify. -->
+  <form class="contact-form" name="contact" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+    <input type="hidden" name="form-name" value="contact">
+    <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <div class="row2">
+      <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required aria-describedby="e-name"><span class="ferr" id="e-name"></span></div>
+      <div class="field"><label for="f-email">Email</label><input id="f-email" type="email" name="email" autocomplete="email" required aria-describedby="e-email"><span class="ferr" id="e-email"></span></div>
+    </div>
+    <div class="field"><label for="f-topic">What's this about?</label>
+      <select id="f-topic" name="topic">
+        <option>Basketball role</option>
+        <option>Tech role</option>
+        <option selected>Other</option>
+      </select>
+    </div>
+    <div class="field grow"><label for="f-msg">Message</label><textarea id="f-msg" name="message" required minlength="10" aria-describedby="e-msg"></textarea><span class="ferr" id="e-msg"></span></div>
+    <div class="send-row">
+      <button type="submit" class="send">Send</button>
+      <p class="form-status" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+</main>
+
+<script src="nav.js"></script>
+<script src="contact.js"></script>
+</body>
+</html>
